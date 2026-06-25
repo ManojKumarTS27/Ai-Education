@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance System</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f2f4f7;
+      padding: 30px;
+    }
+
+    .box {
+      width: 450px;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      margin: auto;
+      box-shadow: 0 0 10px #ccc;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    pre {
+      background: #111827;
+      color: #22c55e;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>Room Attendance</h2>
+
+    <input type="number" id="roomId" placeholder="Enter Room ID">
+    <input type="number" id="userId" placeholder="Enter User ID">
+
+    <button onclick="joinRoom()">Join Room</button>
+    <button onclick="leaveRoom()">Leave Room</button>
+    <button onclick="getAttendance()">View Attendance</button>
+
+    <pre id="output">Output will show here...</pre>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/v1";
+
+    function getValues() {
+      return {
+        roomId: document.getElementById("roomId").value,
+        userId: document.getElementById("userId").value
+      };
+    }
+
+    function showOutput(data) {
+      document.getElementById("output").textContent =
+        JSON.stringify(data, null, 2);
+    }
+
+    async function joinRoom() {
+      const { roomId, userId } = getValues();
+
+      const response = await fetch(`${API_URL}/rooms/${roomId}/join`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ userId })
+      });
+
+      const data = await response.json();
+      showOutput(data);
+    }
+
+    async function leaveRoom() {
+      const { roomId, userId } = getValues();
+
+      const response = await fetch(`${API_URL}/rooms/${roomId}/leave`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ userId })
+      });
+
+      const data = await response.json();
+      showOutput(data);
+    }
+
+    async function getAttendance() {
+      const { roomId } = getValues();
+
+      const response = await fetch(`${API_URL}/rooms/${roomId}/attendance`, {
+        method: "GET",
+        headers: {
+          "role": "Trainer"
+        }
+      });
+
+      const data = await response.json();
+      showOutput(data);
+    }
+  </script>
+
+</body>
+</html>
